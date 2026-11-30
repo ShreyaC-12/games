@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notebook Games</title>
+<meta name="description" content="Bingo, Dots and Boxes, Connect Four and more: play online with a friend using a room code.">
+<meta name="theme-color" content="#2346c8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notebook Games">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: playful, friendly, a notebook passed between two friends on the last bench
+IDEA: every game is drawn on a ruled school notebook page in blue and red pen
+PICTURE: the game board itself, large, with hand-drawn marks; the home page is a page of doodled game cards
+COLOUR and TYPE: white ruled paper, blue pen (player 1), red pen (player 2), highlighter yellow; Caveat + Patrick Hand + Nunito
+LAYOUT: one column up to 1100px; room bar, players, then the board; stacks naturally on phones
+*/
+:root{--bg:#fdfdfd;--rule:#dfe7f5;--margin:#f2a7ab;--ink:#1d2440;--soft:#5d6683;--line:#9fb0d6;--card:rgba(255,255,255,.86);
+--p0:#2346c8;--p1:#d9363f;--t0:#e4ebff;--t1:#ffe3e4;--hl:#ffe45c;--btn:#eef2fc;--ok:#1f8a4c}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:linear-gradient(90deg,transparent 0 38px,var(--margin) 38px 40px,transparent 40px),repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px),var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(4vw,14px) 48px max(4vw,54px)}
+h1{font:700 clamp(40px,7vw,56px)/1 Caveat,cursive;margin:0;color:var(--p0)}
+h1 span{color:var(--p1)}
+h2{font:700 32px/1.05 Caveat,cursive;margin:0}
+.lead{font-size:17px;color:var(--soft);margin:6px 0 0;max-width:60ch}
+.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--p0);background:var(--btn);color:var(--p0);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.main{background:var(--p0);color:#fff}
+.btn.ghost{border-color:var(--line);background:var(--card);color:var(--soft)}
+.btn.wa{border-color:#1f8a4c;color:#1f8a4c;background:#eaf7ef}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+input{font:16px Nunito,sans-serif;min-height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:0 12px;width:100%}
+label{font-weight:700;display:block;margin-bottom:4px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:15px;color:var(--soft)}
+.demo{background:#fff6c7;border:2px dashed #d8b400;border-radius:12px;padding:10px 14px;font-size:15px;margin:14px 0;max-width:760px}
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start;margin-top:22px}
+@media(max-width:820px){.home{grid-template-columns:minmax(0,1fr)}}
+.forms{display:grid;gap:16px}
+.joinrow{display:flex;gap:8px}.joinrow input{text-transform:uppercase;letter-spacing:.15em;font-weight:800}
+.err{color:var(--p1);font-weight:700;min-height:24px;margin:6px 0 0}
+.doodles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.doodles div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;font:20px/1.1 Patrick Hand,cursive;color:var(--soft)}
+.doodles svg{width:100%;height:auto;display:block}
+@media(max-width:480px){.doodles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* room */
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.code{font:700 34px/1 Patrick Hand,cursive;letter-spacing:.12em;color:var(--p0)}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;max-width:100%}
+.chip.s0{border-color:var(--p0);color:var(--p0)}.chip.s1{border-color:var(--p1);color:var(--p1)}
+.chip .dot{width:10px;height:10px;border-radius:50%;background:#b9c0d4;flex:none}.chip .dot.on{background:var(--ok)}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.empty{color:var(--soft);border-style:dashed}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.gcard{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;color:var(--ink);font:inherit;min-height:96px;transition:transform .15s,border-color .15s}
+.gcard:hover{transform:rotate(-1deg) translateY(-2px);border-color:var(--p0)}
+.gcard svg{grid-row:span 3;width:72px;height:72px}
+.gname{font:700 26px/1 Caveat,cursive}
+.gblurb{font-size:14px;color:var(--soft);line-height:1.35}
+.gscore{font-size:13px;color:var(--soft);font-weight:700}
+.ghead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}
+.ghead h2{font-size:38px;color:var(--p0)}
+.tally{font:20px Patrick Hand,cursive;color:var(--soft)}
+.tally b{font-weight:400}.tally .s0{color:var(--p0)}.tally .s1{color:var(--p1)}
+.status{font:26px/1.2 Patrick Hand,cursive;margin:6px 0 14px;min-height:32px}
+.status .s0{color:var(--p0)}.status .s1{color:var(--p1)}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--hl);border-radius:12px;padding:10px 16px;margin:0 0 14px;transform:rotate(-.4deg);max-width:760px}
+.banner p{font:700 30px/1.1 Caveat,cursive;margin:0;color:#2b2300}
+.wait{background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;max-width:760px;color:var(--soft)}
+/* shared board bits */
+.boards{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:start}
+@media(max-width:760px){.boards{grid-template-columns:minmax(0,1fr)}}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.who h3{font:700 28px/1 Caveat,cursive;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.letters{display:flex;gap:3px;flex:none}
+.letters span{font:700 24px/1 Caveat,cursive;width:28px;height:30px;display:grid;place-items:center;color:var(--line);border-radius:4px}
+.letters span.on{background:var(--hl);color:#3a2f00;transform:rotate(-4deg)}
+.gw{position:relative;width:100%;max-width:440px}
+.small .gw{max-width:320px}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--p0);border-radius:6px;background:var(--card)}
+.grid5.op{border-color:var(--p1)}
+.c{aspect-ratio:1;border:1px solid var(--line);display:grid;place-items:center;position:relative;font:clamp(20px,4.2vw,32px)/1 Patrick Hand,cursive;color:var(--p0);background:none;padding:0;min-height:44px}
+.small .c{font-size:clamp(17px,3vw,22px);min-height:34px;color:var(--soft)}
+button.c{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.c:hover:not(:disabled){background:var(--t0)}
+button.c:disabled{cursor:default}
+.c.empty::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
+.c.x::before{content:"";position:absolute;inset:14%;border:2.5px solid var(--p1);border-radius:52% 48% 50% 46%;transform:rotate(-12deg)}
+.c.x{color:var(--soft)}.c.last::before{border-width:3.5px}
+.c.hid{color:var(--line)}
+svg.strk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.strk line{stroke:var(--p1);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.85}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hint{font:19px Patrick Hand,cursive;color:var(--soft);margin:10px 0 0}
+.log{display:flex;flex-wrap:wrap;gap:6px;font:19px Patrick Hand,cursive;margin-top:6px}
+.log span{padding:0 8px;border-radius:6px;border:1.5px solid var(--line)}
+.log .s0{color:var(--p0);border-color:var(--p0)}.log .s1{color:var(--p1);border-color:var(--p1)}
+/* ttt */
+.ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,380px);aspect-ratio:1;position:relative}
+.ttt button{border:0;background:none;padding:10%;cursor:pointer;min-height:44px}
+.ttt button:nth-child(-n+6){border-bottom:3px solid var(--ink)}
+.ttt button:not(:nth-child(3n)){border-right:3px solid var(--ink)}
+.ttt button:hover:not(:disabled){background:var(--t0)}
+.ttt svg.m{width:100%;height:100%}
+/* connect four */
+.c4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:#f2c200;box-shadow:0 6px 0 #c99f00;padding:8px;border-radius:14px;width:min(100%,520px)}
+.c4 button{display:grid;gap:4px;border:0;background:none;padding:0;cursor:pointer;border-radius:8px}
+.c4 button:hover:not(:disabled){background:rgba(255,255,255,.25)}
+.c4 i{display:block;aspect-ratio:1;border-radius:50%;background:#fff;min-width:0}
+.c4 i.s0{background:var(--p0);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.c4 i.s1{background:var(--p1);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.c4 i.win{outline:4px solid #fff;outline-offset:-5px}
+.c4 i.last{box-shadow:0 0 0 3px #1d2440}
+.c4 button:hover:not(:disabled) i:not(.s0):not(.s1){background:#fff7cc}
+/* dots */
+.dots{width:min(100%,460px);display:block;touch-action:manipulation}
+.dots .hit{fill:transparent;cursor:pointer}
+.dots .hit:hover+line.free{stroke:var(--line)}
+.dots line.free{stroke:transparent}
+/* ships */
+.sea{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:2px solid var(--p0);border-radius:6px;background:#eef4ff;width:100%;max-width:420px}
+.sea.op{border-color:var(--p1);background:#fff1f1}
+.sea > *{aspect-ratio:1;border:1px solid #c9d6f0;display:grid;place-items:center;background:none;padding:0;min-height:36px;position:relative}
+.sea button{cursor:pointer}.sea button:hover:not(:disabled){background:#dfe8ff}
+.sea .ship{background:#9fb0d6}
+.sea .miss::after{content:"";width:22%;height:22%;border-radius:50%;background:var(--soft)}
+.sea .hit::after,.sea .sunk::after{content:"✕";font:700 clamp(18px,4vw,26px)/1 Nunito,sans-serif;color:var(--p1)}
+.sea .sunk{background:#ffc9cc}
+/* rps */
+.rps{display:flex;flex-wrap:wrap;gap:14px}
+.rps button{width:120px;height:132px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;display:grid;place-items:center;font:22px Patrick Hand,cursive;color:var(--ink);padding:8px}
+.rps button:hover:not(:disabled){border-color:var(--p0);transform:rotate(-2deg)}
+.rps button.pick{border-color:var(--p0);background:var(--t0)}
+.rps svg{width:72px;height:72px}
+.duel{display:flex;align-items:center;gap:18px;margin:6px 0 14px;flex-wrap:wrap}
+.duel svg{width:88px;height:88px}
+.duel .vs{font:700 30px Caveat,cursive;color:var(--soft)}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,460px)}
+.mem button{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);cursor:pointer;padding:12%;min-height:56px;
+background:repeating-linear-gradient(45deg,var(--t0) 0 8px,#fff 8px 16px)}
+.mem button.up{background:#fff;border-color:var(--ink)}
+.mem button.o0{background:var(--t0);border-color:var(--p0)}.mem button.o1{background:var(--t1);border-color:var(--p1)}
+.mem button.miss{background:#fff;border-color:var(--soft);opacity:.75}
+.mem svg{width:100%;height:100%}
+/* hangman */
+.word{display:flex;flex-wrap:wrap;gap:8px 6px;margin:8px 0 16px}
+.word span{width:34px;height:46px;border-bottom:3px solid var(--ink);display:grid;place-items:end center;font:34px/1 Patrick Hand,cursive;text-transform:uppercase}
+.word span.sp{border:0;width:16px}
+.word span.miss{color:var(--p1)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-width:560px}
+.keys button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:22px Patrick Hand,cursive;cursor:pointer;color:var(--ink)}
+.keys button.y{background:var(--t0);border-color:var(--p0);color:var(--p0)}
+.keys button.n{background:var(--t1);border-color:var(--p1);color:var(--p1);text-decoration:line-through}
+.gallows{width:min(100%,240px)}
+.hang{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:600px){.hang{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <section id="home" hidden>
+    <h1>Notebook <span>Games</span></h1>
+    <p class="lead">Eight classic notebook games to play online with a friend. Make a room, send the link, play.</p>
+    <div id="demoNote" class="demo" hidden><b>Demo mode.</b> Firebase isn't connected yet, so rooms only link tabs in this same browser. Open this page in two tabs to try it. Follow the setup guide to play with a friend on another phone.</div>
+    <div class="home">
+      <div class="forms">
+        <div class="card">
+          <label for="name">Your name</label>
+          <input id="name" maxlength="20" autocomplete="nickname" placeholder="e.g. Shreya">
+        </div>
+        <div class="card">
+          <h2>Start a room</h2>
+          <p class="note">You get a link and a 5-letter code to send your friend.</p>
+          <button class="btn main" id="create">Create room</button>
+        </div>
+        <div class="card">
+          <h2>Join a room</h2>
+          <label for="code" class="note" style="font-weight:600">Room code from your friend</label>
+          <div class="joinrow"><input id="code" maxlength="5" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="K7Q2M"><button class="btn main" id="join">Join</button></div>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+      <div class="doodles" id="doodles" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="room" hidden>
+    <div class="bar">
+      <div class="row"><h1 style="font-size:40px">Notebook <span>Games</span></h1></div>
+      <div class="row">
+        <span class="note">Room</span><span class="code" id="rcode"></span>
+        <button class="btn" id="copy">Copy link</button>
+        <a class="btn wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button class="btn ghost" id="leave">Leave</button>
+      </div>
+    </div>
+    <div class="players" id="players"></div>
+    <div id="main"></div>
+  </section>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

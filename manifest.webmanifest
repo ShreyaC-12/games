@@ -1,0 +1,15 @@
+{
+  "name": "Notebook Games",
+  "short_name": "Notebook Games",
+  "description": "Play Bingo, Dots and Boxes, Connect Four and more online with a friend.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfdfd",
+  "theme_color": "#2346c8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
