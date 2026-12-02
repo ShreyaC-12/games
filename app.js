@@ -3,6 +3,7 @@ import { GAMES as G1, ORDER as O1, esc } from './games.js';
 import { GAMES2, ORDER2 } from './games2.js';
 import { BOTS as B1 } from './bots.js';
 import { BOTS2 } from './bots2.js';
+import { RULES } from './rules.js';
 const GAMES = { ...G1, ...GAMES2 }, ORDER = [...O1, ...ORDER2], BOTS = { ...B1, ...BOTS2 };
 
 const $ = id => document.getElementById(id);
@@ -179,16 +180,20 @@ function renderMain() {
     }).join('')}</div>`;
     M.onclick = hubClick; return;
   }
-  const G = GAMES[R.game], g = R.g, sc = R.score[R.game] || [0, 0, 0];
+  const G = GAMES[R.game], g = R.g, sc = R.score[R.game] || [0, 0, 0], rules = RULES[R.game];
+  // rules show by themselves the first time you open a game, then only when you tap the button
+  if (!(R.game in rulesOpen)) { const seen = lsGet('ng-seen', '').split(','); rulesOpen[R.game] = !seen.includes(R.game); if (!seen.includes(R.game)) lsSet('ng-seen', [...seen.filter(Boolean), R.game].join(',')); }
+  const rOpen = rules && rulesOpen[R.game];
+  const rulesHTML = rOpen ? `<div class="rules card"><h3>How to play ${G.name}</h3><ul>${rules.how.map(t => `<li>${t}</li>`).join('')}</ul><p class="tip"><b>Tip:</b> ${rules.tip}</p><button class="btn main" data-hub="rules">Got it</button></div>` : '';
   let banner = '';
   if (g.over) {
     const w = g.over.w;
     const msg = w == null ? "It's a draw!" : w === seat ? 'You win!' : `${esc(nm[w])} wins!`;
     banner = `<div class="banner"><p>${msg}${g.over.note ? ' ' + esc(g.over.note) : ''}</p><button class="btn main" data-hub="again">Play again</button></div>`;
   }
-  M.innerHTML = `<div class="ghead"><button class="btn ghost" data-hub="lobby" id="lobbyBtn">← All games</button><h2>${G.name}</h2>
+  M.innerHTML = `<div class="ghead"><button class="btn ghost" data-hub="lobby" id="lobbyBtn">← All games</button><h2>${G.name}</h2>${rules ? `<button class="btn ${rOpen ? 'main' : ''}" data-hub="rules" aria-expanded="${!!rOpen}">${rOpen ? 'Hide rules' : 'How to play'}</button>` : ''}
     <span class="tally"><b class="s0">${esc(nm[0])} ${sc[0]}</b> · <b class="s1">${esc(nm[1])} ${sc[1]}</b>${sc[2] ? ' · draws ' + sc[2] : ''}</span></div>
-    ${waitHTML}${banner}<div id="gbody"></div>`;
+    ${rulesHTML}${waitHTML}${banner}<div id="gbody"></div>`;
   M.onclick = hubClick;
   const key = R.game + ':' + R.round;
   const ctx = { g, seat, names: nm, ready, local: (local[key] = local[key] || {}), act: m => act({ t: 'move', m }), redraw: () => { localVer++; render(); }, toast };
@@ -201,11 +206,13 @@ function renderMain() {
   v.after && v.after(body);
 }
 let lobbyArmed = 0;
+const rulesOpen = {};
 function hubClick(e) {
   const gb = e.target.closest('[data-game]');
   if (gb) { act({ t: 'pick', game: gb.dataset.game, seed: seed() }); return; }
   const h = e.target.closest('[data-hub]'); if (!h) return;
   const k = h.dataset.hub;
+  if (k === 'rules') { if (R && R.game) { rulesOpen[R.game] = !rulesOpen[R.game]; localVer++; render(); } return; }
   if (k === 'again') act({ t: 'again', seed: seed() });
   else if (k === 'home') leave();
   else if (k === 'lobby') {

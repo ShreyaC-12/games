@@ -1,5 +1,5 @@
 // Network-first: always tries for the latest version, falls back to the saved copy when offline.
-const CACHE = 'notebook-games-v3';
+const CACHE = 'notebook-games-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
