@@ -1,5 +1,6 @@
-import { connect, isDemo } from './net.js';
+import { connect, isDemo, soloNet } from './net.js';
 import { GAMES, ORDER, esc } from './games.js';
+import { BOTS } from './bots.js';
 
 const $ = id => document.getElementById(id);
 const idStore = isDemo ? sessionStorage : localStorage; // demo: each tab is its own player
@@ -14,17 +15,17 @@ const seed = () => Math.floor(Math.random() * 2 ** 31);
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from({ length: 5 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
 
-let net = null, code = null, R = null, people = {}, loaded = false, unwatch = null, unpres = null;
+let net = null, room = null, solo = null, code = null, R = null, people = {}, loaded = false, unwatch = null, unpres = null;
 const local = {}; let localVer = 0, lastKey = '';
 
 /* ---------------- room reducer (pure, runs inside a transaction) ---------------- */
-function roomApply(cur, a) {
+function roomApply(cur, a, pid = PID) {
   const S = cur ? JSON.parse(JSON.stringify(cur)) : null;
-  if (a.t === 'create') return S ? undefined : { v: 1, seats: [PID, null], names: [a.name, ''], game: null, g: null, round: 0, score: {} };
+  if (a.t === 'create') return S ? undefined : { v: 1, seats: [pid, a.vs || null], names: [a.name, a.vs ? 'Computer' : ''], game: null, g: null, round: 0, score: {} };
   if (!S || !Array.isArray(S.seats)) return;
-  let seat = S.seats.indexOf(PID);
+  let seat = S.seats.indexOf(pid);
   if (a.t === 'join') {
-    if (seat < 0) { seat = S.seats[0] == null ? 0 : S.seats[1] == null ? 1 : -1; if (seat < 0) return; S.seats[seat] = PID; }
+    if (seat < 0) { seat = S.seats[0] == null ? 0 : S.seats[1] == null ? 1 : -1; if (seat < 0) return; S.seats[seat] = pid; }
     else if (S.names[seat] === a.name) return;
     S.names[seat] = a.name; return S;
   }
@@ -42,7 +43,47 @@ function roomApply(cur, a) {
     S.g = n; return S;
   }
 }
-const act = a => net && code ? net.tx(code, cur => roomApply(cur, a)) : Promise.resolve(false);
+const act = (a, pid = PID) => room && code ? room.tx(code, cur => roomApply(cur, a, pid)) : Promise.resolve(false);
+
+/* ---------------- vs Computer ---------------- */
+const LEVELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+let level = LEVELS[lsGet('ng-level', 'medium')] ? lsGet('ng-level', 'medium') : 'medium';
+function setLevel(l) { if (!LEVELS[l]) return; level = l; lsSet('ng-level', l); drawLevels(); botTick(); }
+function drawLevels() {
+  document.querySelectorAll('.seg').forEach(el => {
+    el.innerHTML = Object.keys(LEVELS).map(l => `<button type="button" data-lv="${l}" aria-pressed="${l === level}" class="${l === level ? 'on' : ''}">${LEVELS[l]}</button>`).join('');
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) setLevel(b.dataset.lv); });
+async function startSolo() {
+  const n = $('name').value.trim().slice(0, 20) || 'You';
+  if ($('name').value.trim()) lsSet('ng-name', n);
+  showErr(''); leaveQuiet();
+  solo = true; room = soloNet(); code = 'SOLO'; R = null; loaded = false; people = {}; lastKey = '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  await room.tx(code, cur => roomApply(cur, { t: 'create', name: n, vs: 'bot' }), true);
+  unwatch = room.watch(code, s => { R = s; loaded = true; render(); botTick(); }, p => { people = p; renderPlayers(); });
+  render();
+}
+// After every change, see if it's the computer's move. Think after a short pause so it feels natural.
+let botTimer = null, botSig = '';
+const botMem = {};
+function botTick() {
+  if (!solo || !R || !R.game) for (const k in botMem) delete botMem[k]; // fresh notes for each new game
+  if (!solo || !R || !R.game || !R.g || R.g.over) { clearTimeout(botTimer); botSig = ''; return; }
+  const B = BOTS[R.game]; if (!B) return;
+  const mem = botMem[R.game + ':' + R.round] = botMem[R.game + ':' + R.round] || {};
+  B.observe && B.observe(R.g, 1, level, mem);
+  const snap = JSON.stringify(R.g), sig = snap + '|' + level;
+  if (sig === botSig) return; botSig = sig;
+  clearTimeout(botTimer);
+  const g = R.g, wait = R.game === 'memory' && g.up.length ? 900 : R.game === 'rps' ? 300 : 650;
+  botTimer = setTimeout(() => {
+    if (!R || JSON.stringify(R.g) !== snap) return;
+    const m = B.move(g, 1, level, mem);
+    if (m) act({ t: 'move', m }, 'bot');
+  }, wait);
+}
 
 /* ---------------- home ---------------- */
 function showErr(t) { $('err').textContent = t || ''; }
@@ -77,6 +118,7 @@ async function join(c) {
 }
 function enter(c, n) {
   leaveQuiet();
+  solo = null; room = net;
   code = c; R = null; loaded = false; people = {}; lastKey = '';
   if (location.hash !== '#' + c) history.replaceState(null, '', '#' + c);
   lsSet('ng-last', c);
@@ -92,13 +134,14 @@ function maybeRejoin(n) {
   if (seat < 0 && (R.seats[0] == null || R.seats[1] == null)) { rejoinTried = true; act({ t: 'join', name: n }); }
 }
 function leaveQuiet() { unwatch && unwatch(); unpres && unpres(); unwatch = unpres = null; rejoinTried = false; }
-function leave() { leaveQuiet(); code = null; R = null; history.replaceState(null, '', location.pathname + location.search); render(); }
+function leave() { leaveQuiet(); clearTimeout(botTimer); botSig = ''; solo = null; room = null; code = null; R = null; history.replaceState(null, '', location.pathname + location.search); render(); }
 
 /* ---------------- render ---------------- */
 const link = () => location.origin + location.pathname + '#' + code;
 function render() {
   $('home').hidden = !!code; $('room').hidden = !code;
   if (!code) return;
+  $('online').hidden = !!solo; $('vsbar').hidden = !solo;
   $('rcode').textContent = code;
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Play with me on Notebook Games! Room ${code}: ${link()}`);
   renderPlayers();
@@ -172,6 +215,8 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false
 /* ---------------- wiring ---------------- */
 $('name').value = lsGet('ng-name', '');
 $('create').onclick = create;
+$('solo').onclick = startSolo;
+drawLevels();
 $('join').onclick = () => join($('code').value);
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') join($('code').value); });
 $('leave').onclick = leave;
@@ -186,7 +231,7 @@ addEventListener('hashchange', () => { const c = location.hash.slice(1).toUpperC
 (async () => {
   render();
   try { net = await connect(); }
-  catch (e) { showErr("Couldn't load the game server. Check your internet and reload."); return; }
+  catch (e) { showErr("Couldn't load the game server, so online rooms won't work right now. Play vs Computer still works."); return; }
   const h = location.hash.slice(1).toUpperCase();
   if (/^[A-Z0-9]{5}$/.test(h)) { $('code').value = h; if ($('name').value.trim()) join(h); else { showErr(''); $('name').focus(); $('home').hidden = false; } }
   if (isDemo) window.__ng = { act, get R() { return R; }, PID };

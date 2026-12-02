@@ -2,6 +2,8 @@
 
 Eight two-player games you can play online with a friend: Bingo, Dots and Boxes, Connect Four, Tic-tac-toe, Battleship, Memory Match, Rock Paper Scissors and Hangman.
 
+No friend around? Press **Play vs Computer** on the home page and pick Easy, Medium or Hard. It works offline too.
+
 One person creates a room and sends the link (or the 5-letter code). The other person opens it, types their name, and you're both in. You can switch games inside the same room, and scores are kept per game.
 
 Until Firebase is connected, the site runs in **demo mode**: rooms only link tabs in the same browser.

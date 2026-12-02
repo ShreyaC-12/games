@@ -5,7 +5,7 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 const cl = o => JSON.parse(JSON.stringify(o));
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const shuffle = (arr, r = Math.random) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const shuffle = (arr, r = Math.random) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const who = (ctx, s) => `<span class="s${s}">${esc(ctx.names[s])}</span>`;
 const status = h => `<p class="status">${h}</p>`;
 const turnLine = (ctx, g, yours = 'Your turn.') => g.over ? '' : g.turn === ctx.seat ? `<span class="s${ctx.seat}">${yours}</span>` : `${who(ctx, g.turn)}'s turn…`;
@@ -16,8 +16,8 @@ const strike = (lines, n) => `<svg class="strk" viewBox="0 0 ${n} ${n}" preserve
 const svg = (body, vb = '0 0 80 80') => `<svg viewBox="${vb}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 /* =============================== BINGO =============================== */
-const BL = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0, 1, 2, 3, 4].map(j => i * 5 + j)); L.push([0, 1, 2, 3, 4].map(j => j * 5 + i)); } L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]); return L; })();
-const bLines = (grid, called) => BL.filter(L => L.every(i => called.includes(grid[i])));
+export const BL = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0, 1, 2, 3, 4].map(j => i * 5 + j)); L.push([0, 1, 2, 3, 4].map(j => j * 5 + i)); } L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]); return L; })();
+export const bLines = (grid, called) => BL.filter(L => L.every(i => called.includes(grid[i])));
 const letters = n => `<div class="letters">${'BINGO'.split('').map((c, i) => `<span class="${i < n ? 'on' : ''}">${c}</span>`).join('')}</div>`;
 const isPerm25 = a => Array.isArray(a) && a.length === 25 && [...a].sort((x, y) => x - y).every((v, i) => v === i + 1);
 
@@ -77,7 +77,7 @@ const bingo = {
 };
 
 /* =============================== TIC-TAC-TOE =============================== */
-const TL = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+export const TL = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const xo = s => s === 0
   ? `<svg class="m" viewBox="0 0 100 100"><path d="M22 22L80 79M79 21L23 78" stroke="var(--p0)" stroke-width="10" stroke-linecap="round" fill="none"/></svg>`
   : `<svg class="m" viewBox="0 0 100 100"><ellipse cx="50" cy="51" rx="31" ry="29" fill="none" stroke="var(--p1)" stroke-width="10" transform="rotate(-8 50 50)"/></svg>`;
@@ -103,7 +103,7 @@ const ttt = {
 };
 
 /* =============================== CONNECT FOUR =============================== */
-const c4win = (b, r, c, s) => {
+export const c4win = (b, r, c, s) => {
   for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
     const cells = [[r, c]];
     for (const d of [1, -1]) { let rr = r + dr * d, cc = c + dc * d; while (rr >= 0 && rr < 6 && cc >= 0 && cc < 7 && b[rr * 7 + cc] === s) { cells.push([rr, cc]); rr += dr * d; cc += dc * d; } }
@@ -135,7 +135,7 @@ const four = {
 };
 
 /* =============================== DOTS AND BOXES =============================== */
-const DN = 4; // boxes per side
+export const DN = 4; // boxes per side
 const dots = {
   name: 'Dots and Boxes', blurb: 'Join the dots. Close a box to score and go again.',
   icon: svg(`<rect x="16" y="16" width="24" height="24" fill="var(--t0)"/><path d="M16 16h24v24H16zM40 16h24M40 40v24" stroke="var(--p0)" stroke-width="3.5"/><path d="M16 40v24M40 64h24" stroke="var(--p1)" stroke-width="3.5"/>${[16, 40, 64].map(y => [16, 40, 64].map(x => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--ink)" stroke="none"/>`).join('')).join('')}`),
@@ -175,9 +175,9 @@ const dots = {
 };
 
 /* =============================== BATTLESHIP =============================== */
-const SN = 8, SIZES = [4, 3, 3, 2, 2];
-const nbr = x => { const r = Math.floor(x / SN), c = x % SN, o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if ((dr || dc) && rr >= 0 && rr < SN && cc >= 0 && cc < SN) o.push(rr * SN + cc); } return o; };
-function randomFleet(r = Math.random) {
+export const SN = 8, SIZES = [4, 3, 3, 2, 2];
+export const nbr = x => { const r = Math.floor(x / SN), c = x % SN, o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc; if ((dr || dc) && rr >= 0 && rr < SN && cc >= 0 && cc < SN) o.push(rr * SN + cc); } return o; };
+export function randomFleet(r = Math.random) {
   for (let tries = 0; tries < 300; tries++) {
     const occ = new Set(), ships = []; let ok = true;
     for (const len of SIZES) {
@@ -258,7 +258,7 @@ const ships = {
 };
 
 /* =============================== ROCK PAPER SCISSORS =============================== */
-const BEATS = { r: 's', p: 'r', s: 'p' }, RPSN = { r: 'Rock', p: 'Paper', s: 'Scissors' };
+export const BEATS = { r: 's', p: 'r', s: 'p' }, RPSN = { r: 'Rock', p: 'Paper', s: 'Scissors' };
 const HAND = {
   r: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 60c-6-14 2-30 16-34 8-10 26-10 34 0 12 4 18 18 12 32-4 14-18 22-34 20-14-1-24-6-28-18z" fill="#c9ced9" stroke="var(--ink)" stroke-width="4"/><path d="M40 40c6 4 12 4 18 0M36 58c8 6 20 6 28 0" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`,
   p: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M26 12h38l12 12v64H26z" fill="#fff" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M64 12v12h12" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M34 40h32M34 52h32M34 64h24" stroke="var(--line)" stroke-width="3"/></svg>`,

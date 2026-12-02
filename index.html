@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Notebook Games</title>
-<meta name="description" content="Bingo, Dots and Boxes, Connect Four and more: play online with a friend using a room code.">
+<meta name="description" content="Bingo, Dots and Boxes, Connect Four and more: play online with a friend using a room code, or against the computer.">
 <meta name="theme-color" content="#2346c8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -167,6 +167,11 @@ background:repeating-linear-gradient(45deg,var(--t0) 0 8px,#fff 8px 16px)}
 .gallows{width:min(100%,240px)}
 .hang{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:600px){.hang{grid-template-columns:minmax(0,1fr)}}
+/* level picker */
+.seg{display:inline-flex;border:2px solid var(--p0);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{font:700 15px Nunito,sans-serif;min-height:40px;padding:0 14px;border:0;background:none;color:var(--p0);cursor:pointer}
+.seg button+button{border-left:2px solid var(--p0)}
+.seg button.on{background:var(--p0);color:#fff}
 [hidden]{display:none!important}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -176,7 +181,7 @@ background:repeating-linear-gradient(45deg,var(--t0) 0 8px,#fff 8px 16px)}
 <div class="wrap" id="app">
   <section id="home" hidden>
     <h1>Notebook <span>Games</span></h1>
-    <p class="lead">Eight classic notebook games to play online with a friend. Make a room, send the link, play.</p>
+    <p class="lead">Eight classic notebook games. Play online with a friend: make a room, send the link, play. Or take on the computer.</p>
     <div id="demoNote" class="demo" hidden><b>Demo mode.</b> Firebase isn't connected yet, so rooms only link tabs in this same browser. Open this page in two tabs to try it. Follow the setup guide to play with a friend on another phone.</div>
     <div class="home">
       <div class="forms">
@@ -194,6 +199,12 @@ background:repeating-linear-gradient(45deg,var(--t0) 0 8px,#fff 8px 16px)}
           <label for="code" class="note" style="font-weight:600">Room code from your friend</label>
           <div class="joinrow"><input id="code" maxlength="5" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="K7Q2M"><button class="btn main" id="join">Join</button></div>
         </div>
+        <div class="card">
+          <h2>Play vs Computer</h2>
+          <p class="note">No friend around? Pick how tough the computer should be.</p>
+          <div class="seg" role="group" aria-label="Computer level"></div>
+          <button class="btn main" id="solo" style="margin-top:12px">Play vs Computer</button>
+        </div>
         <p class="err" id="err" role="alert"></p>
       </div>
       <div class="doodles" id="doodles" aria-hidden="true"></div>
@@ -204,9 +215,10 @@ background:repeating-linear-gradient(45deg,var(--t0) 0 8px,#fff 8px 16px)}
     <div class="bar">
       <div class="row"><h1 style="font-size:40px">Notebook <span>Games</span></h1></div>
       <div class="row">
-        <span class="note">Room</span><span class="code" id="rcode"></span>
+        <span class="row" id="online"><span class="note">Room</span><span class="code" id="rcode"></span>
         <button class="btn" id="copy">Copy link</button>
-        <a class="btn wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <a class="btn wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a></span>
+        <span class="row" id="vsbar" hidden><span class="note">Computer level</span><span class="seg" role="group" aria-label="Computer level"></span></span>
         <button class="btn ghost" id="leave">Leave</button>
       </div>
     </div>

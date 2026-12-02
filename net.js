@@ -48,6 +48,31 @@ async function fireNet() {
   };
 }
 
+// vs Computer: a room that lives only in this tab's memory. No internet needed.
+export function soloNet() {
+  let state = null; const subs = new Set();
+  const ping = () => setTimeout(() => subs.forEach(f => f()), 0);
+  return {
+    kind: 'solo',
+    watch(code, onState, onPeople) {
+      const f = () => { onState(state ? JSON.parse(state) : null); onPeople({ bot: { n: 'Computer', on: true } }); };
+      subs.add(f); setTimeout(f, 0);
+      return () => subs.delete(f);
+    },
+    async exists() { return !!state; },
+    async tx(code, fn, create = false) {
+      const cur = state ? JSON.parse(state) : null;
+      if (cur == null && !create) return false;
+      const n = fn(cur);
+      if (n === undefined) return false;
+      state = JSON.stringify(n); ping();
+      return true;
+    },
+    presence() { return () => {}; },
+    onConn(f) { setTimeout(() => f(true), 0); return () => {}; }
+  };
+}
+
 function demoNet() {
   const key = c => 'ng-demo-' + c;
   const read = c => { try { return JSON.parse(localStorage.getItem(key(c))) || {}; } catch (e) { return {}; } };
