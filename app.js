@@ -1,6 +1,9 @@
 import { connect, isDemo, soloNet } from './net.js';
-import { GAMES, ORDER, esc } from './games.js';
-import { BOTS } from './bots.js';
+import { GAMES as G1, ORDER as O1, esc } from './games.js';
+import { GAMES2, ORDER2 } from './games2.js';
+import { BOTS as B1 } from './bots.js';
+import { BOTS2 } from './bots2.js';
+const GAMES = { ...G1, ...GAMES2 }, ORDER = [...O1, ...ORDER2], BOTS = { ...B1, ...BOTS2 };
 
 const $ = id => document.getElementById(id);
 const idStore = isDemo ? sessionStorage : localStorage; // demo: each tab is its own player

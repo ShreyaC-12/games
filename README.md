@@ -1,6 +1,8 @@
 # Notebook Games
 
-Eight two-player games you can play online with a friend: Bingo, Dots and Boxes, Connect Four, Tic-tac-toe, Battleship, Memory Match, Rock Paper Scissors and Hangman.
+17 two-player games you can play online with a friend, or against the computer (Easy, Medium or Hard):
+
+Bingo, Dots and Boxes, Connect Four, Tic-tac-toe, Battleship, Memory Match, Rock Paper Scissors, Hangman, Othello, Pentago, Gobblet, Mancala, Bulls & Cows, Code Breaker, Minesweeper Duel, Quoridor and Capture the Flag.
 
 No friend around? Press **Play vs Computer** on the home page and pick Easy, Medium or Hard. It works offline too.
 

@@ -2,18 +2,18 @@
 // apply(state, seat, move) returns a NEW state, or undefined if the move isn't allowed.
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const cl = o => JSON.parse(JSON.stringify(o));
-const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+export const cl = o => JSON.parse(JSON.stringify(o));
+export const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 export const shuffle = (arr, r = Math.random) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const who = (ctx, s) => `<span class="s${s}">${esc(ctx.names[s])}</span>`;
-const status = h => `<p class="status">${h}</p>`;
-const turnLine = (ctx, g, yours = 'Your turn.') => g.over ? '' : g.turn === ctx.seat ? `<span class="s${ctx.seat}">${yours}</span>` : `${who(ctx, g.turn)}'s turn…`;
-const strike = (lines, n) => `<svg class="strk" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none">${lines.map(L => {
+export const who = (ctx, s) => `<span class="s${s}">${esc(ctx.names[s])}</span>`;
+export const status = h => `<p class="status">${h}</p>`;
+export const turnLine = (ctx, g, yours = 'Your turn.') => g.over ? '' : g.turn === ctx.seat ? `<span class="s${ctx.seat}">${yours}</span>` : `${who(ctx, g.turn)}'s turn…`;
+export const strike = (lines, n) => `<svg class="strk" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none">${lines.map(L => {
   const a = L[0], b = L[L.length - 1], x1 = a % n + .5, y1 = Math.floor(a / n) + .5, x2 = b % n + .5, y2 = Math.floor(b / n) + .5, dx = (x2 - x1) * .08, dy = (y2 - y1) * .08;
   return `<line x1="${x1 - dx}" y1="${y1 - dy}" x2="${x2 + dx}" y2="${y2 + dy}"/>`;
 }).join('')}</svg>`;
-const svg = (body, vb = '0 0 80 80') => `<svg viewBox="${vb}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+export const svg = (body, vb = '0 0 80 80') => `<svg viewBox="${vb}" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 /* =============================== BINGO =============================== */
 export const BL = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0, 1, 2, 3, 4].map(j => i * 5 + j)); L.push([0, 1, 2, 3, 4].map(j => j * 5 + i)); } L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]); return L; })();
